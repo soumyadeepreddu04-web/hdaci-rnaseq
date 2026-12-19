@@ -93,7 +93,6 @@ rule download_published_counts:
 
 
 rule combine_reference:
-    """Human genome plus the 92 ERCC spike-in sequences, with a matching annotation."""
     input:
         genome=REF + "/GRCh38.primary_assembly.genome.fa.gz",
         gtf=REF + "/gencode.primary_assembly.annotation.gtf.gz",
@@ -111,7 +110,6 @@ rule combine_reference:
 
 
 rule gene_annotation:
-    """One row per gene: id, symbol, biotype and chromosome, taken from the GTF."""
     input:
         gtf=REF + "/gencode_ERCC.gtf",
     output:
@@ -138,7 +136,6 @@ rule subread_index:
 
 
 rule fetch_fastq:
-    """Stream the first max_read_pairs pairs of a library from ENA (or the whole files if 0)."""
     output:
         r1=temp("data/fastq/{sample}_1.fastq.gz"),
         r2=temp("data/fastq/{sample}_2.fastq.gz"),
@@ -160,7 +157,6 @@ rule fetch_fastq:
 
 
 rule trim:
-    """Adapter and quality trimming with fastp (through the Rfastp package)."""
     input:
         r1="data/fastq/{sample}_1.fastq.gz",
         r2="data/fastq/{sample}_2.fastq.gz",
@@ -177,7 +173,6 @@ rule trim:
 
 
 rule align:
-    """Align read pairs to GRCh38 + ERCC with the Subread aligner."""
     input:
         r1="data/trimmed/{sample}_R1.fastq.gz",
         r2="data/trimmed/{sample}_R2.fastq.gz",
@@ -195,7 +190,6 @@ rule align:
 
 
 rule count:
-    """Count read pairs per gene with featureCounts."""
     input:
         bam="data/bam/{sample}.bam",
         gtf=REF + "/gencode_ERCC.gtf",
@@ -212,7 +206,6 @@ rule count:
 
 
 rule strandedness:
-    """Count one library as unstranded, forward and reverse to confirm the protocol."""
     input:
         bam=expand("data/bam/{sample}.bam", sample=config["counting"]["strandedness_sample"]),
         gtf=REF + "/gencode_ERCC.gtf",
@@ -260,7 +253,6 @@ rule multiqc:
 
 
 rule deseq2:
-    """Paired design (~ donor + treatment), three contrasts, shrunken fold changes."""
     input:
         counts="results/counts/gene_counts.tsv",
         samples=config["samples"],
@@ -300,7 +292,6 @@ rule figures:
 
 
 rule leave_one_donor_out:
-    """Refit the model without each donor in turn to see whether any one donor drives the result."""
     input:
         dds="results/de/dds.rds",
     output:
@@ -327,7 +318,6 @@ rule gsea:
 
 
 rule ercc:
-    """Spike-in checks: fold-change accuracy and sensitivity to the normalisation assumption."""
     input:
         counts="results/counts/gene_counts.tsv",
         samples=config["samples"],
@@ -347,7 +337,6 @@ rule ercc:
 
 
 rule compare_published:
-    """Same model on the authors' deposited counts (TopHat + HTSeq, full depth)."""
     input:
         published="resources/published/GSE114883_host_gene_raw_counts.csv.gz",
         counts="results/counts/gene_counts.tsv",
@@ -366,7 +355,6 @@ rule compare_published:
 
 
 rule summary:
-    """Collect the headline numbers and software versions used in the README and the report."""
     input:
         qc="results/qc/sample_qc.tsv",
         strandedness="results/qc/strandedness.tsv",
@@ -387,7 +375,6 @@ rule summary:
 
 
 rule report:
-    """PDF write-up. The Typst source reads its numbers from the workflow outputs."""
     input:
         "results/summary.json",
         "results/qc/sample_qc.tsv",

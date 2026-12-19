@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Build config/samples.tsv from the ENA record of BioProject PRJNA472973 (GEO GSE114883).
-
-The study has 24 libraries: 4 donors x {mock-infected, HIV latency model} x {DMSO, SAHA, RMD}.
-This workflow analyses the 12 mock-infected libraries, i.e. the drug effect on uninfected
-primary CD4+ T cells. Run titles on ENA look like "8_D2_uninf_SAHA".
-
-    python workflow/scripts/make_sample_sheet.py > config/samples.tsv
-"""
 import csv
 import io
 import sys
